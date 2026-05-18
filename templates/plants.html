@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Pflanzen</h1>
+  <a href="{{ url_for('new_plant') }}" class="btn btn-primary">+ Neue Pflanze</a>
+</div>
+
+{% if plants %}
+<ul class="plant-list">
+  {% for plant in plants %}
+  <li class="plant-item">
+    <a href="{{ url_for('plant_detail', plant_id=plant.id) }}">
+      <span class="plant-name">{{ plant.name }}</span>
+      <span class="plant-meta">{{ plant.care_rules | length }} Pflegeregle{{ 'n' if plant.care_rules | length != 1 else '' }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">Noch keine Pflanzen. <a href="{{ url_for('new_plant') }}">Erste Pflanze hinzufügen</a>.</p>
+{% endif %}
+{% endblock %}
