@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Verlauf</h1>
+
+{% if tasks %}
+<ul class="task-list">
+  {% for task in tasks %}
+  <li class="task-item done">
+    <div class="task-info">
+      <span class="task-plant">{{ task.plant.name }}</span>
+      <span class="task-action">{{ task.care_rule.action }}</span>
+      <span class="task-date">erledigt am {{ task.completed_at.strftime('%d.%m.%Y') }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">Noch keine erledigten Aufgaben.</p>
+{% endif %}
+{% endblock %}

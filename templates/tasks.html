@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Aufgaben</h1>
+  <form method="post" action="{{ url_for('generate_all_tasks') }}">
+    <button type="submit" class="btn btn-secondary">Aufgaben neu generieren</button>
+  </form>
+</div>
+
+{% set overdue = tasks | selectattr('is_overdue') | list %}
+{% set upcoming = tasks | rejectattr('is_overdue') | list %}
+
+{% if overdue %}
+<section class="task-section">
+  <h2 class="section-title overdue">Überfällig ({{ overdue | length }})</h2>
+  <ul class="task-list">
+    {% for task in overdue %}
+    <li class="task-item overdue">
+      <div class="task-info">
+        <span class="task-plant">{{ task.plant.name }}</span>
+        <span class="task-action">{{ task.care_rule.action }}</span>
+        <span class="task-date">fällig {{ task.due_date.strftime('%d.%m.%Y') }}</span>
+      </div>
+      <form method="post" action="{{ url_for('complete_task', task_id=task.id) }}">
+        <button type="submit" class="btn btn-done">Erledigt</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if upcoming %}
+<section class="task-section">
+  <h2 class="section-title">Bevorstehend ({{ upcoming | length }})</h2>
+  <ul class="task-list">
+    {% for task in upcoming %}
+    <li class="task-item {% if task.due_date == today %}today{% endif %}">
+      <div class="task-info">
+        <span class="task-plant">{{ task.plant.name }}</span>
+        <span class="task-action">{{ task.care_rule.action }}</span>
+        <span class="task-date">
+          {% if task.due_date == today %}heute{% else %}{{ task.due_date.strftime('%d.%m.%Y') }}{% endif %}
+        </span>
+      </div>
+      <form method="post" action="{{ url_for('complete_task', task_id=task.id) }}">
+        <button type="submit" class="btn btn-done">Erledigt</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not tasks %}
+<p class="empty-state">Keine offenen Aufgaben. <a href="{{ url_for('plants') }}">Pflanzen verwalten</a> oder Aufgaben neu generieren.</p>
+{% endif %}
+{% endblock %}
